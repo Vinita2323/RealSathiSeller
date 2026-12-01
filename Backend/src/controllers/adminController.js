@@ -12,6 +12,7 @@ import ReferralSettings from '../models/ReferralSettings.model.js';
 import CaptainCashSettlement from '../models/CaptainCashSettlement.model.js';
 import CodCashCollection from '../models/CodCashCollection.model.js';
 import PlatformLedger from '../models/PlatformLedger.model.js';
+import { needsOpenBox, OPEN_BOX_PENDING_MESSAGE } from '../services/openBoxService.js';
 import { processReferralReward } from './referralController.js';
 import { invalidateUserOrdersCache } from './orderController.js';
 import { invalidateProductsCache } from './productController.js';
@@ -777,6 +778,10 @@ export const assignCaptainToOrder = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
+    if (order.openBox?.status === 'COMPLETED') {
+      return res.status(409).json({ success: false, message: 'This order is already completed' });
+    }
+
     // Generate 4-digit delivery OTP
     const deliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
@@ -863,6 +868,10 @@ export const updateAdminOrderStatus = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
+    if ((orderStatus === 'Delivered' || captainStatus === 'Delivered') && needsOpenBox(order)) {
+      return res.status(409).json({ success: false, message: OPEN_BOX_PENDING_MESSAGE });
+    }
+
     if (orderStatus) order.orderStatus = orderStatus;
     if (sellerStatus) order.sellerStatus = sellerStatus;
     if (captainStatus) order.captainStatus = captainStatus;
@@ -939,6 +948,10 @@ export const updateReturnOrderStatus = async (req, res, next) => {
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (order.openBox?.enabled && ['PENDING', 'PROCESSING', 'FAILED'].includes(order.openBox.refundStatus)) {
+      return res.status(409).json({ success: false, message: 'The refund is not confirmed yet. Use Open Box Returns to manage it.' });
     }
 
     if (returnStatus) order.returnStatus = returnStatus;

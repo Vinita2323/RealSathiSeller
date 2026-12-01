@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import CaptainBottomNav from '../components/CaptainBottomNav';
+import OpenBoxCaptainPanel from '../components/OpenBoxCaptainPanel';
 import DeliveryMap from '../components/DeliveryMap';
 import TransportPhotoUploader from '../components/TransportPhotoUploader';
 import { captainService, returnService } from '../../../services/authService';
@@ -1553,7 +1554,17 @@ const ActiveDelivery = () => {
               </button>
             )}
 
-            {!isTransport && !isReturn &&
+            {!isTransport && !isReturn && activeItem.openBox?.enabled
+              && (['In Transit', 'Picked Up'].includes(activeItem.captainStatus) || !['', 'NOT_STARTED'].includes(activeItem.openBox.status)) && (
+              <OpenBoxCaptainPanel
+                key={activeItem.orderId}
+                orderId={activeItem.orderId}
+                onPayable={(payable) => setActiveItem((prev) => (prev ? { ...prev, grandTotal: payable } : prev))}
+                onCompleted={() => setShowSuccessModal(true)}
+              />
+            )}
+
+            {!isTransport && !isReturn && !activeItem.openBox?.enabled &&
               (activeItem.captainStatus === 'In Transit' || activeItem.captainStatus === 'Picked Up') && (
                 <div className="space-y-2">
                   {activeItem.deliveryOtpVerified ? (

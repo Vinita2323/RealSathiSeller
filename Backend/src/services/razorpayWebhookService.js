@@ -8,6 +8,9 @@ export const SUPPORTED_EVENTS = new Set([
   'payment.captured',
   'payment.failed',
   'order.paid',
+  'refund.created',
+  'refund.processed',
+  'refund.failed',
 ]);
 
 // Razorpay order receipts are created as `order_<localOrderId>_<timestamp>` by
@@ -145,6 +148,11 @@ const handleFailed = async (order, payment) => {
  */
 export const processRazorpayEvent = async (event) => {
   if (!SUPPORTED_EVENTS.has(event.event)) return ignored('unsupported_event');
+
+  if (event.event.startsWith('refund.')) {
+    const { handleRefundWebhook } = await import('./openBoxRefundService.js');
+    return handleRefundWebhook(event.payload?.refund?.entity);
+  }
 
   const { payment, rzpOrder, razorpayOrderId } = extractPaymentInfo(event);
   if (!payment?.id || !razorpayOrderId) return ignored('missing_payment_entity');

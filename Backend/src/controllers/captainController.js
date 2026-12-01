@@ -15,6 +15,7 @@ import PlatformLedger from '../models/PlatformLedger.model.js';
 import CodCashCollection from '../models/CodCashCollection.model.js';
 import CaptainCashSettlement from '../models/CaptainCashSettlement.model.js';
 import { getVehicleMatchPattern } from './transportBookingController.js';
+import { needsOpenBox, OPEN_BOX_PENDING_MESSAGE } from '../services/openBoxService.js';
 import { notifyUserOrderEvent } from '../utils/userNotificationHelper.js';
 
 // In-memory fast cache for Captain Dashboard stats
@@ -799,6 +800,11 @@ export const updateDeliveryStatus = async (req, res, next) => {
       });
     }
 
+    // Open box orders are finished through /api/open-box, and their steps cannot be replayed afterwards
+    if (order.openBox?.enabled && (status === 'Delivered' || order.openBox.status !== 'NOT_STARTED')) {
+      return res.status(409).json({ success: false, message: OPEN_BOX_PENDING_MESSAGE });
+    }
+
     const updates = { captainStatus: status };
 
     if (status === 'At Pickup') {
@@ -1060,6 +1066,10 @@ export const verifyOrderPickupOtp = async (req, res, next) => {
         success: false,
         message: 'Seller has not accepted this order yet',
       });
+    }
+
+    if (order.openBox?.enabled && order.openBox.status !== 'NOT_STARTED') {
+      return res.status(409).json({ success: false, message: 'This order has already been picked up' });
     }
 
     // Allow dev bypass with '0000', '1234', '123456'
@@ -1616,6 +1626,11 @@ export const confirmCodCollection = async (req, res, next) => {
 
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found or not assigned to you' });
+    }
+
+    // Open box: the cash amount depends on what the customer accepts and is recorded on completion
+    if (needsOpenBox(order)) {
+      return res.status(409).json({ success: false, message: OPEN_BOX_PENDING_MESSAGE });
     }
 
     // Check if COD collection already recorded for this order

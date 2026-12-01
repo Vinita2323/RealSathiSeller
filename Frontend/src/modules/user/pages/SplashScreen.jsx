@@ -1,8 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { splashService, getCachedSplashImage, DEFAULT_SPLASH_IMAGE } from '../../../services/splashService';
+import { getImageUrl } from '../../../utils/imageUtils';
 
-const SplashScreen = ({ onGetStarted }) => {
+const toImageSrc = (url) => (url ? getImageUrl(url, DEFAULT_SPLASH_IMAGE) : DEFAULT_SPLASH_IMAGE);
+
+// How long a first-time visitor waits for the admin image before the default is shown
+const IMAGE_WAIT_MS = 2000;
+
+// Splash card, also used as the live preview in the admin panel
+export const SplashContent = ({ heroImage, onGetStarted }) => {
   return (
-    <div className="fixed top-0 left-0 w-full h-[100dvh] bg-white md:bg-[#f4f6f9] flex justify-center items-center p-0 md:p-3 font-sans box-border overflow-hidden z-[9999]">
       <div className="bg-white w-full max-w-none md:max-w-[380px] h-full max-h-none md:max-h-[850px] rounded-none md:rounded-[28px] shadow-none md:shadow-[0_15px_35px_rgba(0,0,0,0.08)] py-6 px-5 flex flex-col items-center justify-between relative box-border overflow-y-auto hide-scrollbar">
         {/* Header Branding */}
         <div className="flex flex-col items-center pt-2 mt-0">
@@ -20,11 +27,14 @@ const SplashScreen = ({ onGetStarted }) => {
 
         {/* Hero Illustration */}
         <div className="w-full flex justify-center items-center py-3 my-auto max-h-[200px]">
-          <img 
-            src="/shopping_cart_illustration.png" 
-            alt="Wholesale Shopping Cart" 
+          {heroImage && <img
+            src={heroImage}
+            alt="Welcome to Sathi Seller"
+            onError={(e) => {
+              if (e.currentTarget.getAttribute('src') !== DEFAULT_SPLASH_IMAGE) e.currentTarget.src = DEFAULT_SPLASH_IMAGE;
+            }}
             className="w-full max-w-[210px] h-auto max-h-[185px] object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.06)]"
-          />
+          />}
         </div>
 
         {/* Feature Badges */}
@@ -69,6 +79,37 @@ const SplashScreen = ({ onGetStarted }) => {
           </button>
         </div>
       </div>
+  );
+};
+
+const SplashScreen = ({ onGetStarted }) => {
+  // null = not known yet (first visit), so the default image does not flash before the custom one
+  const [heroImage, setHeroImage] = useState(() => {
+    const cached = getCachedSplashImage();
+    return cached === null ? null : toImageSrc(cached);
+  });
+
+  useEffect(() => {
+    let active = true;
+    const showDefault = () => {
+      if (active) setHeroImage((current) => current || DEFAULT_SPLASH_IMAGE);
+    };
+    const timer = setTimeout(showDefault, IMAGE_WAIT_MS);
+    splashService.getSettings()
+      .then((res) => {
+        if (active && res?.success) setHeroImage(toImageSrc(res.settings?.heroImage));
+        else showDefault();
+      })
+      .catch(showDefault);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <div className="fixed top-0 left-0 w-full h-[100dvh] bg-white md:bg-[#f4f6f9] flex justify-center items-center p-0 md:p-3 font-sans box-border overflow-hidden z-[9999]">
+      <SplashContent heroImage={heroImage} onGetStarted={onGetStarted} />
     </div>
   );
 };

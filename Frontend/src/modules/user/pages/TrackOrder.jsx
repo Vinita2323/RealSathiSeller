@@ -12,6 +12,7 @@ import productReviewService from '../../../services/productReviewService';
 import ProductRatingModal from '../../../components/ProductRatingModal';
 import RatingModal from '../../../components/RatingModal';
 import ratingService from '../../../services/ratingService';
+import OpenBoxPanel from '../components/OpenBoxPanel';
 import LiveDeliveryMap from '../components/LiveDeliveryMap';
 import { getImageUrl, handleImageError } from '../../../utils/imageUtils';
 import { variantLabel } from '../../../utils/variantLabel';
@@ -684,7 +685,7 @@ const TrackOrder = () => {
             )}
 
             {/* Live Delivery Map (captain position + route polyline, only while Out for Delivery) */}
-            {isOutForDelivery && captainPosition && (
+            {isOutForDelivery && captainPosition && ['', 'NOT_STARTED', undefined].includes(order?.openBox?.status) && (
               <div className="bg-white rounded-2xl p-3 md:p-4 border border-slate-100 shadow-xs flex flex-col gap-2">
                 <div className="flex items-center gap-2 px-1">
                   <Truck size={16} className="text-[#ea580c]" />
@@ -694,7 +695,16 @@ const TrackOrder = () => {
               </div>
             )}
 
-            {isOutForDelivery && deliveryOtp && !order?.deliveryOtpVerified && (
+            {order?.openBox?.enabled && (isOutForDelivery || order.openBox.status === 'COMPLETED' || order.openBox.status === 'COLLECTED') && (
+              <OpenBoxPanel
+                orderId={order.orderId}
+                onChange={(status) => setLiveOrder((prev) => (prev?.openBox ? { ...prev, openBox: { ...prev.openBox, status } } : prev))}
+              />
+            )}
+
+            {/* Open box: the OTP is shown only after the customer has decided */}
+            {isOutForDelivery && deliveryOtp && !order?.deliveryOtpVerified
+              && (!order?.openBox?.enabled || ['ACCEPTED', 'COLLECTED'].includes(order.openBox.status)) && (
               <div className="bg-amber-50 rounded-2xl p-4 md:p-5 border border-amber-200 shadow-xs flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] md:text-xs font-black text-amber-800 uppercase tracking-wider block">Delivery OTP</span>

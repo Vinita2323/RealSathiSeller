@@ -1195,6 +1195,14 @@ export const processRefund = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Refund request not found' });
     }
 
+    // Open box refunds complete only when the payment gateway confirms them
+    if (refund.source === 'OPEN_BOX') {
+      return res.status(409).json({
+        success: false,
+        message: 'This refund is handled automatically. Use Open Box Returns to view or retry it.',
+      });
+    }
+
     const previousStatus = refund.status;
     refund.status = status;
     if (gatewayRefundId) refund.gatewayRefundId = gatewayRefundId;

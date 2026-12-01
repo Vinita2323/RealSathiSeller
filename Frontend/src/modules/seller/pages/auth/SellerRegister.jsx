@@ -8,10 +8,12 @@ import { loadRazorpaySdk } from '../../../../utils/razorpay';
 import { uploadRegistrationImage } from '../../../../utils/uploadRegistrationImage';
 
 const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 const FSSAI_REGEX = /^[0-9]{14}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
+const MAX_STORE_IMAGES = 4;
+const MAX_STORE_IMAGE_MB = 5;
+const STORE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PINCODE_REGEX = /^[1-9][0-9]{5}$/;
 
 const FALLBACK_CATEGORIES = [
@@ -151,6 +153,7 @@ const SellerRegister = () => {
     email: '',
     businessType: '',
     storeLogo: '',
+    storeImages: [],
     completeAddress: '',
     city: '',
     state: '',
@@ -159,7 +162,6 @@ const SellerRegister = () => {
     lng: null,
     serviceRadius: '5',
     gstNumber: '',
-    panNumber: '',
     fssaiLicense: '',
     gstPhoto: '',
     bankPassbookPhoto: '',
@@ -244,6 +246,42 @@ const SellerRegister = () => {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const readAsDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+  const handleStoreImagesChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = ''; // allow choosing the same photo again
+    if (!files.length) return;
+    setErrorMessage('');
+
+    const valid = files.filter((f) => STORE_IMAGE_TYPES.includes(f.type) && f.size <= MAX_STORE_IMAGE_MB * 1024 * 1024);
+    if (valid.length < files.length) {
+      setErrorMessage(`Store photos must be JPG, PNG or WebP and under ${MAX_STORE_IMAGE_MB}MB each. / दुकान की फोटो JPG, PNG या WebP और ${MAX_STORE_IMAGE_MB}MB से कम होनी चाहिए।`);
+    } else if (formData.storeImages.length + valid.length > MAX_STORE_IMAGES) {
+      setErrorMessage(`You can upload up to ${MAX_STORE_IMAGES} store photos. / आप अधिकतम ${MAX_STORE_IMAGES} फोटो अपलोड कर सकते हैं।`);
+    }
+
+    try {
+      const images = await Promise.all(valid.map(readAsDataUrl));
+      setFormData((prev) => ({
+        ...prev,
+        storeImages: [...new Set([...prev.storeImages, ...images])].slice(0, MAX_STORE_IMAGES),
+      }));
+    } catch {
+      setErrorMessage('Could not read the selected photo. Please try another one. / चुनी गई फोटो नहीं पढ़ी जा सकी। कृपया दूसरी फोटो चुनें।');
+    }
+  };
+
+  const removeStoreImage = (index) => {
+    setErrorMessage('');
+    setFormData((prev) => ({ ...prev, storeImages: prev.storeImages.filter((_, i) => i !== index) }));
   };
 
   const handleDocFileChange = (e, fieldName) => {
@@ -552,11 +590,6 @@ const SellerRegister = () => {
     }
 
     if (step === 3) {
-      const pan = String(formData.panNumber || '').trim().toUpperCase();
-      if (!PAN_REGEX.test(pan)) {
-        setErrorMessage('Enter a valid PAN (e.g. ABCDE1234F). / वैध पैन दर्ज करें (जैसे: ABCDE1234F)।');
-        return;
-      }
       const gst = String(formData.gstNumber || '').trim().toUpperCase();
       if (gst && !GST_REGEX.test(gst)) {
         setErrorMessage('Enter a valid 15-character GSTIN, or leave GST blank. / वैध 15 अक्षर का जीएसटीआईएन दर्ज करें, या खाली छोड़ें।');
@@ -574,7 +607,6 @@ const SellerRegister = () => {
       // Normalize uppercase formats into form state
       setFormData((prev) => ({
         ...prev,
-        panNumber: pan,
         gstNumber: gst,
         fssaiLicense: fssai,
       }));
@@ -599,8 +631,15 @@ const SellerRegister = () => {
           uploadRegistrationImage(formData.bankPassbookPhoto, 'misc'),
         ]);
 
+        // One at a time: the upload API names files by timestamp, so parallel uploads could overwrite each other
+        const storeImageUrls = [];
+        for (const image of formData.storeImages) {
+          storeImageUrls.push(await uploadRegistrationImage(image, 'profiles'));
+        }
+
         setFormData((prev) => ({
           ...prev,
+          storeImages: storeImageUrls,
           storeLogo: storeLogoUrl || prev.storeLogo,
           gstPhoto: gstPhotoUrl || prev.gstPhoto,
           bankPassbookPhoto: bankPassbookPhotoUrl || prev.bankPassbookPhoto,
@@ -614,6 +653,7 @@ const SellerRegister = () => {
           email: formData.email,
           businessType: formData.businessType || 'Retail',
           storeLogo: storeLogoUrl,
+          storeImages: storeImageUrls,
           categories: selectedCategories,
           serviceRadius: formData.serviceRadius ? Number(formData.serviceRadius) : 5,
           completeAddress: formData.completeAddress,
@@ -623,7 +663,6 @@ const SellerRegister = () => {
           lat: formData.lat,
           lng: formData.lng,
           gstNumber: formData.gstNumber,
-          panNumber: formData.panNumber,
           fssaiLicense: formData.fssaiLicense,
           gstPhoto: gstPhotoUrl,
           bankPassbookPhoto: bankPassbookPhotoUrl,
@@ -901,6 +940,45 @@ const SellerRegister = () => {
                     <span className="text-[10.5px] text-slate-400 block mt-0.5">Upload business logo or storefront image (JPG, PNG) / व्यवसाय का लोगो या दुकान का फोटो अपलोड करें (JPG, PNG)</span>
                   </div>
 
+                  <div className="col-span-1 sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1 leading-snug">
+                      Store Photos (Optional) <span className="font-normal text-slate-500">/ दुकान की फोटो (वैकल्पिक)</span>
+                    </label>
+                    <span className="text-[10.5px] text-slate-400 block mb-1.5">
+                      Add 3-4 photos of your store, inside and outside (JPG, PNG, WebP up to {MAX_STORE_IMAGE_MB}MB each) / अपनी दुकान की 3-4 फोटो जोड़ें (अंदर और बाहर की)
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {formData.storeImages.map((src, index) => (
+                        <div key={src} className="relative aspect-square rounded-lg border border-slate-200 overflow-hidden bg-slate-50">
+                          <img src={src} alt={`Store photo ${index + 1}`} className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => removeStoreImage(index)}
+                            aria-label={`Remove store photo ${index + 1}`}
+                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center border-none cursor-pointer p-0"
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                      {formData.storeImages.length < MAX_STORE_IMAGES && (
+                        <label className="aspect-square flex flex-col items-center justify-center text-center p-1 bg-white border border-slate-300 border-dashed rounded-lg cursor-pointer hover:bg-orange-50/40 hover:border-[#ff5500]/50 transition-all">
+                          <UploadCloud size={18} className="text-[#ff5500] mb-0.5" />
+                          <span className="text-[11px] font-bold text-slate-700">Add photos / फोटो जोड़ें</span>
+                          <span className="text-[10px] text-slate-400">{formData.storeImages.length}/{MAX_STORE_IMAGES}</span>
+                          <input
+                            type="file"
+                            accept={STORE_IMAGE_TYPES.join(',')}
+                            multiple
+                            onChange={handleStoreImagesChange}
+                            aria-label="Add store photos"
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+
                   {/* Referral Code (Optional) */}
                   <div className="col-span-1 sm:col-span-2">
                     <label className="block text-xs font-semibold text-slate-700 mb-1 leading-snug">
@@ -1112,22 +1190,7 @@ const SellerRegister = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-col justify-between">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1 leading-snug">
-                      PAN Number <span className="font-normal text-slate-500">/ पैन नंबर</span> <span className="text-red-500">*</span>
-                    </label>
-                    <input 
-                      type="text" 
-                      name="panNumber" 
-                      value={formData.panNumber} 
-                      onChange={handleInputChange} 
-                      required 
-                      className="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-[#ff5500] font-medium text-xs uppercase transition-all placeholder:text-slate-400 placeholder:text-xs" 
-                      placeholder="e.g. ABCDE1234F / जैसे: ABCDE1234F" 
-                    />
-                  </div>
-
-                  <div className="flex flex-col justify-between">
+                  <div className="col-span-1 sm:col-span-2 flex flex-col justify-between">
                     <label className="block text-xs font-semibold text-slate-700 mb-1 leading-snug">
                       FSSAI License <span className="font-normal text-slate-500">/ एफएसएसएआई लाइसेंस (Optional / वैकल्पिक)</span>
                     </label>

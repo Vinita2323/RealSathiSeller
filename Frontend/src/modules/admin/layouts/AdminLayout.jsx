@@ -33,7 +33,9 @@ const SellerMembershipSubscriptions = lazy(() => import('../pages/MembershipPage
 const CaptainMembershipPlans = lazy(() => import('../pages/MembershipPages').then(m => ({ default: m.CaptainMembershipPlans })));
 const CaptainMembershipSubscriptions = lazy(() => import('../pages/MembershipPages').then(m => ({ default: m.CaptainMembershipSubscriptions })));
 
+const OpenBoxReturns = lazy(() => import('../pages/OpenBoxReturns'));
 // Promotion Pages
+const SplashScreenManagement = lazy(() => import('../pages/SplashScreenManagement'));
 const PromotionDashboard = lazy(() => import('../pages/PromotionPages').then(m => ({ default: m.PromotionDashboard })));
 const PromoHomeSection = lazy(() => import('../pages/PromotionPages').then(m => ({ default: m.PromoHomeSection })));
 const PromoCategoryProducts = lazy(() => import('../pages/PromotionPages').then(m => ({ default: m.PromoCategoryProducts })));
@@ -165,6 +167,8 @@ export const AdminLayout = () => {
       case 'orders_cancelled':
         return <OrderManagement />;
       case 'orders_return':
+      case 'open_box_returns':
+        return <OpenBoxReturns />;
       case 'returns':
       case 'return_management':
         return <ReturnManagement />;
@@ -193,6 +197,8 @@ export const AdminLayout = () => {
         return <PromoLowestPrices />;
       case 'promo_shop_by_store':
         return <PromoShopByStore />;
+      case 'splash_screen':
+        return <SplashScreenManagement />;
       case 'promo_home_banners':
         return <PromoHomeBanners />;
       case 'promo_flash_sale':

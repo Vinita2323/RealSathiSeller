@@ -6,6 +6,7 @@ import { razorpayInstance } from '../config/razorpay.js';
 import { uploadToCloudinary } from '../config/cloudinary.js';
 import { sendOtpSMS } from '../services/smsIndiaHubService.js';
 import { generateOtp } from '../utils/generateOtp.js';
+import { sanitizeStoreImages } from '../utils/storeImages.js';
 import { applyReferralCodeAtRegistration } from './referralController.js';
 
 // Helper: Normalize 10-digit phone
@@ -60,6 +61,7 @@ export const initiateRegistrationFeeOrder = async (req, res, next) => {
       email,
       businessType,
       storeLogo,
+      storeImages,
       serviceRadius,
       completeAddress,
       city,
@@ -128,6 +130,8 @@ export const initiateRegistrationFeeOrder = async (req, res, next) => {
         }
         if (businessName) existingSeller.businessName = businessName;
         if (ownerName) existingSeller.ownerName = ownerName;
+        const newStoreImages = sanitizeStoreImages(storeImages);
+        if (newStoreImages.length) existingSeller.storeImages = newStoreImages;
 
         const { otp, otpExpiry } = generateOtp();
         existingSeller.otp = otp;
@@ -217,9 +221,10 @@ export const initiateRegistrationFeeOrder = async (req, res, next) => {
       email,
       businessType: businessType || 'Retail',
       storeLogo: processedLogo,
+      storeImages: sanitizeStoreImages(storeImages),
       serviceRadius: serviceRadius ? Number(serviceRadius) : 5,
       gstNumber,
-      panNumber,
+      ...(panNumber ? { panNumber } : {}),
       fssaiLicense,
       gstPhoto: processedGstPhoto,
       bankPassbookPhoto: processedPassbookPhoto,

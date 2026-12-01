@@ -19,6 +19,8 @@ const orderItemSchema = new mongoose.Schema({
   variantTitle: { type: String, default: '' },
   selectedAttributes: { type: mongoose.Schema.Types.Mixed, default: undefined },
   selectedVariants: { type: [selectedVariantSchema], default: undefined },
+  openBoxEligible: { type: Boolean, default: false },
+  openBoxReturnedQty: { type: Number, default: 0 },
 });
 
 const orderSchema = new mongoose.Schema(
@@ -180,6 +182,16 @@ const orderSchema = new mongoose.Schema(
     deliveryOtpVerifiedAt: { type: Date, default: null },
     captainEarnings: { type: Number, default: 0 },
     proofOfDeliveryUrl: { type: String, default: null },
+    // Open box delivery. Frozen when the order is placed; details live in OpenBoxInspection.
+    openBox: {
+      enabled: { type: Boolean, default: false },
+      status: { type: String, enum: ['', 'NOT_STARTED', 'AWAITING_CUSTOMER', 'ACCEPTED', 'RETURN_REQUESTED', 'COLLECTED', 'COMPLETED'], default: '' },
+      refundFeesOnFullReturn: { type: Boolean, default: true },
+      missingClaimMode: { type: String, default: 'ADMIN_APPROVAL' },
+      payable: { type: Number, default: null },
+      refundStatus: { type: String, default: '' },
+      acceptedAt: { type: Date, default: null },
+    },
     captainAssignedAt: { type: Date, default: null },
     captainPickedUpAt: { type: Date, default: null },
     captainDeliveredAt: { type: Date, default: null },

@@ -93,6 +93,10 @@ const sellerNotificationSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Value of units rejected at the door; the seller is not paid for these
+    openBoxReturnedAmount: { type: Number, default: 0 },
+    // Part of the amount above that waits for the admin decision. Settlement is held while it is above 0.
+    openBoxHeldAmount: { type: Number, default: 0 },
     settlementStatus: {
       type: String,
       enum: ['PENDING', 'SETTLED', 'FAILED', 'REVERSED'],

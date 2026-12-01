@@ -17,6 +17,7 @@ import captainRoutes from './routes/captainRoutes.js';
 import adminAuthRoutes from './routes/adminAuthRoutes.js';
 import superAdminAuthRoutes from './routes/superAdminAuthRoutes.js';
 import superAdminRoutes from './routes/superAdminRoutes.js';
+import splashSettingRoutes from './routes/splashSettingRoutes.js';
 import bannerRoutes from './routes/bannerRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import categoryRoutes from './routes/categoryRoutes.js';
@@ -43,6 +44,10 @@ import sellerRegistrationFeeRoutes from './routes/sellerRegistrationFeeRoutes.js
 import captainRegistrationFeeRoutes from './routes/captainRegistrationFeeRoutes.js';
 import commissionRoutes from './routes/commissionRoutes.js';
 import referralRoutes from './routes/referralRoutes.js';
+import openBoxRoutes from './routes/openBoxRoutes.js';
+import OpenBoxInspection from './models/OpenBoxInspection.model.js';
+import { sweepOpenBoxRefunds } from './services/openBoxRefundService.js';
+import { sweepOpenBoxSettlements } from './services/openBoxService.js';
 import returnRoutes from './routes/returnRoutes.js';
 import pricingRoutes from './routes/pricingRoutes.js';
 import repairRoutes from './routes/repairRoutes.js';
@@ -135,6 +140,7 @@ const registerRoutes = (prefix = '') => {
   app.use(`${prefix}/auth/super-admin`, superAdminAuthRoutes);
   app.use(`${prefix}/super-admin`, superAdminRoutes);
   app.use(`${prefix}/banners`, bannerRoutes);
+  app.use(`${prefix}/splash-settings`, splashSettingRoutes);
   app.use(`${prefix}/upload`, uploadRoutes);
   app.use(`${prefix}/categories`, categoryRoutes);
   app.use(`${prefix}/products`, productRoutes);
@@ -144,6 +150,7 @@ const registerRoutes = (prefix = '') => {
   app.use(`${prefix}/user/addresses`, addressRoutes);
   app.use(`${prefix}/orders`, orderRoutes);
   app.use(`${prefix}/returns`, returnRoutes);
+  app.use(`${prefix}/open-box`, openBoxRoutes);
   app.use(`${prefix}/admin`, adminRoutes);
   app.use(`${prefix}/wallet`, walletRoutes);
   app.use(`${prefix}/membership`, membershipRoutes);
@@ -195,6 +202,16 @@ httpServer.listen(PORT, ...(HOST ? [HOST] : []), () => {
       console.error('[Orders] Failed to release expired payment holds:', err.message);
     });
   };
+  // autoIndex is off, and the unique order index is what makes open box requests safe to repeat
+  const ensureOpenBoxIndexes = () => OpenBoxInspection.createIndexes().catch((err) => {
+    console.error('[OpenBox] index creation failed, retrying:', err.message);
+    setTimeout(ensureOpenBoxIndexes, 10000);
+  });
+  ensureOpenBoxIndexes();
+  const sweepOpenBox = () => Promise.all([sweepOpenBoxRefunds(), sweepOpenBoxSettlements()])
+    .catch((err) => console.error('[OpenBox] sweep failed:', err.message));
+  setTimeout(sweepOpenBox, 20000);
+  setInterval(sweepOpenBox, 5 * 60 * 1000);
   setTimeout(sweepUnpaidOrders, 15000);
   setInterval(sweepUnpaidOrders, 5 * 60 * 1000);
 });

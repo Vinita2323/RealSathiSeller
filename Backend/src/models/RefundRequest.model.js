@@ -44,7 +44,7 @@ const refundRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['REQUESTED', 'APPROVED', 'PROCESSING', 'COMPLETED', 'REJECTED'],
+      enum: ['REQUESTED', 'APPROVED', 'PROCESSING', 'COMPLETED', 'REJECTED', 'FAILED'],
       default: 'REQUESTED',
       index: true,
     },
@@ -64,6 +64,7 @@ const refundRequestSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    source: { type: String, enum: ['', 'OPEN_BOX'], default: '' },
     remarks: {
       type: String,
       default: '',

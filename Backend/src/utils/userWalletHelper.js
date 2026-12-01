@@ -16,6 +16,7 @@ export const creditUserWallet = async ({
   orderId = '',
   order = null,
   returnId = '',
+  session = null,
 }) => {
   const amt = Number(Number(amount || 0).toFixed(2));
   if (!userId || !(amt > 0)) {
@@ -25,7 +26,7 @@ export const creditUserWallet = async ({
   const user = await User.findByIdAndUpdate(
     userId,
     { $inc: { walletBalance: amt } },
-    { new: true }
+    { new: true, session }
   );
   if (!user) {
     return { success: false, message: 'User not found' };
@@ -34,7 +35,7 @@ export const creditUserWallet = async ({
   const balanceAfter = Number(Number(user.walletBalance || 0).toFixed(2));
   const balanceBefore = Number((balanceAfter - amt).toFixed(2));
 
-  const transaction = await UserWalletTransaction.create({
+  const [transaction] = await UserWalletTransaction.create([{
     transactionId: genTxnId('CR'),
     userId,
     order: order || undefined,
@@ -47,7 +48,7 @@ export const creditUserWallet = async ({
     status: 'COMPLETED',
     category,
     description: description || `Wallet credit of ₹${amt.toFixed(2)}`,
-  });
+  }], { session });
 
   return { success: true, balance: balanceAfter, transaction };
 };

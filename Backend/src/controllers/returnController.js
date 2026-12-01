@@ -11,6 +11,7 @@ import CaptainTransaction from '../models/CaptainTransaction.model.js';
 import WalletTransaction from '../models/WalletTransaction.model.js';
 import PlatformLedger from '../models/PlatformLedger.model.js';
 import RefundRequest from '../models/RefundRequest.model.js';
+import OpenBoxInspection from '../models/OpenBoxInspection.model.js';
 import { invalidateUserOrdersCache } from './orderController.js';
 import { creditUserWallet } from '../utils/userWalletHelper.js';
 
@@ -105,11 +106,12 @@ export const requestItemReturn = async (req, res, next) => {
     const existingReturns = await ReturnRequest.find({
       order: order._id,
       orderItemId: targetItem._id,
+      source: { $ne: 'OPEN_BOX' }, // counted through openBoxReturnedQty below
       status: { $nin: ['CANCELLED', 'REJECTED', 'VERIFICATION_FAILED'] },
     });
 
     const totalAlreadyReturnedQty = existingReturns.reduce((sum, r) => sum + (r.quantity || 0), 0);
-    const availableToReturnQty = targetItem.quantity - totalAlreadyReturnedQty;
+    const availableToReturnQty = targetItem.quantity - totalAlreadyReturnedQty - Number(targetItem.openBoxReturnedQty || 0);
 
     if (availableToReturnQty <= 0) {
       return res.status(400).json({
@@ -827,6 +829,10 @@ export const captainFailReturnInspection = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Return pickup job not found or unauthorized.' });
     }
 
+    if (returnDoc.source === 'OPEN_BOX') {
+      return res.status(400).json({ success: false, message: 'These products were already collected at delivery.' });
+    }
+
     const reason = failureReason || notes || 'Product did not pass doorstep inspection checklist.';
     returnDoc.status = 'VERIFICATION_FAILED';
     returnDoc.verificationStatus = 'FAILED';
@@ -953,6 +959,62 @@ export const verifyReturnedProduct = async (req, res, next) => {
 
     if (returnDoc.verificationStatus === 'PASSED' && returnDoc.status === 'COMPLETED' && isPassed) {
       return res.status(400).json({ success: false, message: 'This return has already been verified and refunded.' });
+    }
+
+    // Open box: the refund and seller settlement were decided at delivery. The store check only records the
+    // condition and puts sellable units back in stock; a failed check opens a dispute for the admin.
+    if (returnDoc.source === 'OPEN_BOX') {
+      if (req.user.role === 'seller' && returnDoc.seller && String(returnDoc.seller) !== String(userId)) {
+        return res.status(403).json({ success: false, message: 'This return belongs to another store.' });
+      }
+      const now = new Date();
+      const note = verifierNotes || inspectionNotes || notes || failureReason || rejectionReason || '';
+      const claimed = await ReturnRequest.findOneAndUpdate(
+        { _id: returnDoc._id, verifiedAt: null, status: { $in: ['PICKED_UP', 'IN_TRANSIT_TO_SELLER', 'RECEIVED_BY_SELLER', 'UNDER_VERIFICATION'] } },
+        {
+          $set: {
+            status: isPassed ? 'COMPLETED' : 'VERIFICATION_FAILED',
+            verificationStatus: isPassed ? 'PASSED' : 'FAILED',
+            verifiedBy: userId,
+            verifiedByRole: req.user.role === 'seller' ? 'seller' : 'admin',
+            verifiedAt: now,
+            'verificationData.verifierNotes': note,
+            ...(isPassed ? { inventoryRestored: true, inventoryRestoredAt: now } : {}),
+          },
+          $push: {
+            timeline: {
+              status: isPassed ? 'COMPLETED' : 'VERIFICATION_FAILED',
+              title: isPassed ? 'Returned to store' : 'Store check failed',
+              description: note,
+              timestamp: now,
+              actor: req.user.role === 'seller' ? 'Seller' : 'Admin',
+            },
+          },
+        },
+        { new: true }
+      );
+      if (!claimed) return res.status(400).json({ success: false, message: 'This return has already been verified.' });
+      // Only undamaged stock goes back on sale
+      if (isPassed && !['DAMAGED', 'EXPIRED', 'QUALITY_ISSUE'].includes(claimed.reason)) {
+        await Product.updateOne(
+          claimed.variantId ? { _id: claimed.product, 'variants.sku': claimed.variantId } : { _id: claimed.product },
+          { $inc: { stock: claimed.quantity, ...(claimed.variantId ? { 'variants.$.stock': claimed.quantity } : {}) } }
+        );
+      }
+      if (!isPassed) {
+        await OpenBoxInspection.updateOne(
+          { order: claimed.order },
+          {
+            $set: { 'dispute.status': 'OPEN', 'dispute.raisedBy': 'Seller', 'dispute.note': note || 'Store check failed' },
+            $push: { history: { event: 'DISPUTE_OPENED', actor: 'Seller', actorId: String(userId), note } },
+          }
+        );
+      }
+      return res.status(200).json({
+        success: true,
+        message: isPassed ? 'Returned product verified.' : 'Issue reported to admin.',
+        returnRequest: claimed,
+      });
     }
 
     const effectiveNotes = verifierNotes || inspectionNotes || notes || '';

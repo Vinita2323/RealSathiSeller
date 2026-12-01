@@ -26,10 +26,17 @@ const typeIcon = (type) => {
       return CheckCircle2;
     case 'ORDER_OUT_FOR_DELIVERY':
       return Truck;
+    case 'ORDER_MISSING_APPROVED':
+    case 'ORDER_MISSING_REFUNDED':
+    case 'ORDER_ARRIVED':
+    case 'ORDER_RETURN_COLLECTED':
+    case 'ORDER_REFUND_COMPLETED':
     case 'ORDER_DELIVERED':
       return CheckCircle2;
     case 'ORDER_CANCELLED':
       return XCircle;
+    case 'ORDER_MISSING_REJECTED':
+    case 'ORDER_REFUND_FAILED':
     case 'ORDER_FAILED':
       return AlertTriangle;
     default:

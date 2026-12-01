@@ -6,6 +6,7 @@ import SellerMembership from '../models/SellerMembership.model.js';
 import SellerMembershipPlan from '../models/SellerMembershipPlan.model.js';
 import { sendOtpSMS, normalizePhoneNumber } from '../services/smsIndiaHubService.js';
 import crypto from 'crypto';
+import { sanitizeStoreImages } from '../utils/storeImages.js';
 import { applyReferralCodeAtRegistration } from './referralController.js';
 import { invalidateProductsCache } from './productController.js';
 import { invalidatePublicSellersCache } from '../routes/sellerRoutes.js';
@@ -183,6 +184,7 @@ export const registerSeller = async (req, res, next) => {
       email,
       businessType,
       storeLogo,
+      storeImages,
       serviceRadius,
       completeAddress,
       city,
@@ -305,9 +307,10 @@ export const registerSeller = async (req, res, next) => {
       email,
       businessType: businessType || 'Retail',
       storeLogo: processedLogo || storeLogo,
+      storeImages: sanitizeStoreImages(storeImages),
       serviceRadius: serviceRadius ? Math.max(0.1, Math.min(200, Number(serviceRadius) || 5)) : 5,
       gstNumber,
-      panNumber,
+      ...(panNumber ? { panNumber } : {}),
       fssaiLicense,
       gstPhoto: processedGstPhoto,
       bankPassbookPhoto: processedPassbookPhoto,

@@ -26,6 +26,34 @@ const TEMPLATES = {
     title: 'Order Failed',
     message: (orderId) => `Unfortunately, your order #${orderId} could not be completed.`,
   },
+  ORDER_ARRIVED: {
+    title: 'Your order has arrived',
+    message: (orderId) => `Order #${orderId} has arrived. Please check your products before accepting delivery.`,
+  },
+  ORDER_RETURN_COLLECTED: {
+    title: 'Return Picked Up',
+    message: (orderId) => `The captain has collected your returned products from order #${orderId}.`,
+  },
+  ORDER_REFUND_COMPLETED: {
+    title: 'Refund Completed',
+    message: (orderId) => `The refund for order #${orderId} has been completed.`,
+  },
+  ORDER_MISSING_APPROVED: {
+    title: 'Missing Product Claim Approved',
+    message: (orderId) => `Your missing product claim for order #${orderId} was approved. The refund has been started.`,
+  },
+  ORDER_MISSING_REJECTED: {
+    title: 'Missing Product Claim Rejected',
+    message: (orderId) => `Your missing product claim for order #${orderId} was not approved.`,
+  },
+  ORDER_MISSING_REFUNDED: {
+    title: 'Missing Product Refunded',
+    message: (orderId) => `The refund for the missing product in order #${orderId} has been completed.`,
+  },
+  ORDER_REFUND_FAILED: {
+    title: 'Refund Delayed',
+    message: (orderId) => `The refund for order #${orderId} could not be completed yet. Our team will retry it.`,
+  },
 };
 
 /**

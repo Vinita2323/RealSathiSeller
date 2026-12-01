@@ -1904,6 +1904,21 @@ export const SellerManagement = () => {
                   </div>
 
                   <div>
+                    <label className="text-slate-500 font-medium block mb-1">Store Photos</label>
+                    {editingSellerModal.storeImages?.length > 0 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {editingSellerModal.storeImages.map((src, index) => (
+                          <a key={src} href={getImageUrl(src)} target="_blank" rel="noopener noreferrer" title="Open photo">
+                            <img src={getImageUrl(src)} alt={`Store photo ${index + 1}`} className="h-12 w-12 object-cover rounded-lg border border-slate-200 bg-white" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400">No store photos</span>
+                    )}
+                  </div>
+
+                  <div>
                     <label className="text-slate-500 font-medium block mb-1">Commission (%)</label>
                     <div className="relative">
                       <input
@@ -9952,6 +9967,7 @@ export const SellersOverview = () => {
             mobile: s.phone || 'N/A',
             phone: s.phone || 'N/A',
             storeLogo: s.storeLogo || '',
+            storeImages: Array.isArray(s.storeImages) ? s.storeImages : [],
             logoText: (bName || 'SN').substring(0, 2).toUpperCase(),
             logoBg: 'bg-orange-500',
             status: displayStatus,
@@ -10522,6 +10538,28 @@ export const SellersOverview = () => {
                 </div>
               </div>
 
+            </div>
+
+            {/* Store photos uploaded at registration */}
+            <div className="bg-slate-50/70 p-5 rounded-2xl border border-slate-200 space-y-3">
+              <span className="text-xs font-bold text-slate-800 block">Store Photos ({selectedSeller.storeImages?.length || 0})</span>
+              {selectedSeller.storeImages?.length > 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {selectedSeller.storeImages.map((src, index) => (
+                    <button
+                      key={src}
+                      type="button"
+                      onClick={() => setPreviewDocModal({ title: `Store Photo ${index + 1} - ${selectedSeller.storeName}`, src: getImageUrl(src) })}
+                      className="p-0 aspect-square rounded-xl border border-slate-200 overflow-hidden bg-white cursor-pointer"
+                      title="Click to zoom"
+                    >
+                      <img src={getImageUrl(src)} alt={`Store photo ${index + 1}`} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 m-0">No store photos uploaded</p>
+              )}
             </div>
 
             {/* Document Preview Cards Grid */}

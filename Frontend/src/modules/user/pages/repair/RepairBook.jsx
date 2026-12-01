@@ -196,7 +196,7 @@ const RepairBook = () => {
   const isLast = stepKey === 'confirm';
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] pb-28 font-sans w-full max-w-[480px] md:max-w-3xl mx-auto">
+    <div className="min-h-screen bg-[#f8fafc] pb-[calc(8rem+env(safe-area-inset-bottom))] font-sans w-full max-w-[480px] md:max-w-3xl mx-auto">
       <RepairPageHeader title="Book a Repair" subtitle={`Step ${step + 1} of ${steps.length} · ${STEP_META[stepKey]}`} onBack={goBack} />
       <div className="h-1 bg-slate-100">
         <div className="h-1 bg-[#ff5500] transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
@@ -450,7 +450,7 @@ const RepairBook = () => {
         {error && <p className="text-[12px] font-bold text-rose-600 m-0">{error}</p>}
       </div>
 
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-3xl bg-white border-t border-slate-100 px-4 py-3 z-40">
+      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] md:max-w-3xl bg-white border-t border-slate-100 px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-3 z-40">
         <button
           type="button"
           disabled={submitting || uploading || loading}

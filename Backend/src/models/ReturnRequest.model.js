@@ -8,6 +8,7 @@ const returnRequestSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+    source: { type: String, enum: ['CUSTOMER', 'OPEN_BOX'], default: 'CUSTOMER', index: true },
     order: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Order',

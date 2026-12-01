@@ -28,6 +28,7 @@ import {
 } from '../utils/selectedVariants.js';
 import { evaluateProductSellerEligibility } from '../utils/sellerEligibility.js';
 import { debitUserWallet } from '../utils/userWalletHelper.js';
+import { applyOpenBoxSnapshot, needsOpenBox, openBoxStarted, OPEN_BOX_PENDING_MESSAGE } from '../services/openBoxService.js';
 import RepairDriver from '../models/RepairDriver.model.js';
 
 // Helper: Clean base64 image strings or invalid dummy links
@@ -851,6 +852,8 @@ export const placeOrder = async (req, res, next) => {
     const orderPickupOtp = Math.floor(1000 + Math.random() * 9000).toString();
     const orderDeliveryOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
+    const openBox = await applyOpenBoxSnapshot(orderItems);
+
     // Create order document in MongoDB with frozen rate snapshots
     const order = await Order.create({
       orderId,
@@ -879,6 +882,7 @@ export const placeOrder = async (req, res, next) => {
       captainEarning: captainEarnings,
       pickupOtp: orderPickupOtp,
       deliveryOtp: orderDeliveryOtp,
+      ...(openBox ? { openBox } : {}),
     });
 
     console.log(`[OrderController] Successfully created Order in MongoDB: OrderID=${order.orderId}, UserID=${userId}, ItemsTotal=₹${itemsTotal}, Shipping=₹${shippingFee}, COD=₹${codCharge}, GrandTotal=₹${grandTotal}`);
@@ -1472,7 +1476,10 @@ export const acceptSellerOrder = async (req, res, next) => {
     }
 
     if (notification.order) {
-      const parentOrder = await Order.findById(notification.order).select('orderStatus paymentStatus');
+      const parentOrder = await Order.findById(notification.order).select('orderStatus paymentStatus openBox');
+      if (openBoxStarted(parentOrder)) {
+        return res.status(409).json({ success: false, message: 'This order has already reached the customer' });
+      }
       if (parentOrder?.orderStatus === 'Payment Pending') {
         return res.status(400).json({
           success: false,
@@ -1557,6 +1564,10 @@ export const rejectSellerOrder = async (req, res, next) => {
         success: false,
         message: `Order notification is already ${notification.status.toLowerCase()}`,
       });
+    }
+
+    if (openBoxStarted(await Order.findById(notification.order).select('openBox').lean())) {
+      return res.status(409).json({ success: false, message: 'This order has already reached the customer' });
     }
 
     const now = new Date();
@@ -1647,6 +1658,13 @@ export const updateSellerOrderStatus = async (req, res, next) => {
         success: false,
         message: 'Accept the order before updating delivery status',
       });
+    }
+
+    if (notification.order) {
+      const openBoxOrder = await Order.findById(notification.order).select('openBox').lean();
+      if (openBoxStarted(openBoxOrder) || (['Delivered', 'DELIVERED'].includes(status) && needsOpenBox(openBoxOrder))) {
+        return res.status(409).json({ success: false, message: OPEN_BOX_PENDING_MESSAGE });
+      }
     }
 
     const now = new Date();
@@ -1797,7 +1815,8 @@ export const processSellerSettlement = async (notificationId) => {
       return notification;
     }
 
-    const grossAmount = Number(notification.totalAmount || 0);
+    // Units rejected at the door (open box) are not paid for
+    const grossAmount = Number((Number(notification.totalAmount || 0) - Number(notification.openBoxReturnedAmount || 0)).toFixed(2));
     const commRate = Number(notification.commissionRate !== undefined ? notification.commissionRate : (seller.commissionPercentage || 10));
     const commAmount = Number(((grossAmount * commRate) / 100).toFixed(2));
     const netAmount = Number((grossAmount - commAmount).toFixed(2));
@@ -1917,6 +1936,13 @@ export const requestOrderReturn = async (req, res, next) => {
       return res.status(400).json({
         success: false,
         message: `A return request has already been submitted for this order (Status: ${order.returnStatus}).`,
+      });
+    }
+
+    if (order.items.some((it) => Number(it.openBoxReturnedQty) > 0)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Some products of this order were already returned at delivery. Please return the remaining products one by one.',
       });
     }
 

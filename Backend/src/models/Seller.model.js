@@ -21,6 +21,7 @@ const sellerSchema = new mongoose.Schema(
     email: { type: String, trim: true, lowercase: true },
     businessType: { type: String, trim: true },
     storeLogo: { type: String },
+    storeImages: { type: [String], default: [] },
     location: {
       type: { type: String, enum: ['Point'], default: 'Point' },
       coordinates: { type: [Number], default: [0, 0] },

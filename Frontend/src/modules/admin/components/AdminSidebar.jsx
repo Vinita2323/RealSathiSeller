@@ -248,6 +248,7 @@ export const AdminSidebar = () => {
             { id: 'orders_delivered', label: 'Delivered Order', icon: CheckCircle },
             { id: 'orders_cancelled', label: 'Cancelled Order', icon: XCircle },
             { id: 'orders_return', label: 'Return', icon: RefreshCw },
+            { id: 'open_box_returns', label: 'Open Box Returns', icon: Package },
           ]
         },
       ]
@@ -260,6 +261,7 @@ export const AdminSidebar = () => {
         { id: 'promo_home_section', label: 'Home Section', icon: Home },
         { id: 'promo_bestseller', label: 'Bestseller Cards', icon: Star },
         { id: 'promo_home_banners', label: 'Home Banners', icon: Image },
+        { id: 'splash_screen', label: 'Splash Screen', icon: Image },
         { id: 'promo_flash_sale', label: 'Flash Sale Section', icon: Zap },
       ]
     },
