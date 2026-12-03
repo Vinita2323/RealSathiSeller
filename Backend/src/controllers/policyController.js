@@ -37,24 +37,56 @@ const DEFAULT_POLICIES = [
     target: 'user',
     type: 'privacy',
     title: 'Customer Privacy Policy',
-    version: 'v1.0',
-    effectiveDate: 'September 1, 2026',
+    version: 'v2.0',
+    effectiveDate: 'December 3, 2026',
     sections: [
       {
-        heading: '1. Information We Collect',
-        body: 'We collect your name, phone number, and delivery addresses to fulfill orders, process payments, and provide delivery updates.'
+        heading: '1. Introduction',
+        body: 'This Privacy Policy explains how Sathi Seller collects, uses, shares and protects your personal information when you use our app and website to shop from local sellers, book transport, book repair services and track deliveries. By creating an account or using our services, you agree to the practices described here.'
       },
       {
-        heading: '2. How We Use Information',
-        body: 'Your information is used strictly to process orders, assign nearby delivery captains, and maintain account security.'
+        heading: '2. Information You Give Us',
+        body: '• Account details: your name, mobile number and, if you choose to add them, your email address and date of birth.\n• Delivery addresses: house or flat number, street, landmark, city, pincode and the address label you choose (Home, Office or Other).\n• Order details: products, quantities, cart and wishlist items, delivery instructions and order history.\n• Service bookings: details you enter for transport and repair bookings, such as pickup and drop locations and a description of the problem.\n• Returns and Open Box checks: photos and reasons you submit when you return an item or report a problem at delivery.\n• Feedback and support: ratings, reviews and messages you send to our support team.'
       },
       {
-        heading: '3. Data Sharing & Disclosure',
-        body: 'Delivery details (address & contact) are shared solely with the assigned merchant and delivery captain to complete your order.'
+        heading: '3. Information Collected Automatically',
+        body: '• Location: with your permission, we use your device location to detect your delivery address, show nearby sellers and calculate delivery charges. You can turn location access off in your device settings and enter your address manually.\n• Device and app information: a notification token so we can send order updates, plus basic technical details such as device type and app version.\n• Usage information: pages you open and actions you take in the app, used to fix problems and improve the service.\n• Local storage: we save small pieces of data on your device, such as your login session and selected address, so you stay signed in.'
       },
       {
-        heading: '4. Data Security',
-        body: 'Your personal data is encrypted with industry-standard protocols and never sold or shared with third-party advertisers.'
+        heading: '4. Payment Information',
+        body: 'Online payments by UPI, card and net banking are processed by our payment partner Razorpay. We do not store your full card number, CVV, UPI PIN or net banking password. We only keep payment references, amounts and status so we can confirm orders, issue refunds and keep financial records. Your Sathi Seller wallet balance and its transactions are stored in your account.'
+      },
+      {
+        heading: '5. How We Use Your Information',
+        body: '• To create and secure your account, including OTP verification of your mobile number.\n• To accept, process and deliver your orders, transport bookings and repair bookings.\n• To assign a seller and a delivery captain and show you live order tracking.\n• To process payments, refunds, wallet credits and returns.\n• To send order updates by app notification and SMS.\n• To answer your questions and resolve complaints.\n• To detect and prevent fraud, misuse and security incidents.\n• To improve our app, services and delivery coverage.\n• To meet our legal, tax and regulatory obligations.'
+      },
+      {
+        heading: '6. Who We Share Your Information With',
+        body: 'We share only what each party needs to do its job:\n• Sellers receive your name, order items and delivery details so they can pack your order.\n• Delivery captains receive your name, phone number and delivery address so they can deliver your order.\n• Repair technicians and drivers receive the booking details needed to complete your service.\n• Service providers that help us run the platform, such as Razorpay (payments), Google Maps (maps and location), Firebase (notifications), our SMS provider (OTP and alerts) and our cloud hosting and image storage providers. They may use your data only to provide their service to us.\n• Government or law enforcement authorities, when required by law or to protect the rights and safety of our users.\nWe do not sell your personal information or share it with advertisers.'
+      },
+      {
+        heading: '7. Data Security',
+        body: 'We use reasonable technical and organisational measures to protect your information, including secure (HTTPS) connections, restricted access for our staff and secure handling of login sessions. No system is completely secure, so please keep your phone and OTP private and never share your OTP with anyone, including people who claim to be from Sathi Seller.'
+      },
+      {
+        heading: '8. How Long We Keep Your Data',
+        body: 'We keep your account information for as long as your account is active. Order, payment and invoice records may be kept for longer where the law requires it, for example for tax and accounting purposes, or to resolve disputes and prevent fraud. When information is no longer needed, we delete or anonymise it.'
+      },
+      {
+        heading: '9. Your Rights and Choices',
+        body: '• Access and correct: view and update your name, email and saved addresses from your profile.\n• Location: turn location access on or off at any time in your device settings.\n• Notifications: turn app notifications off in your device settings. We may still send messages that are essential to your orders.\n• Delete your account: contact our support team to request deletion of your account. We will delete your personal information except records we must keep by law.\n• Withdraw consent and raise grievances: you can withdraw consent or raise a privacy complaint through Help & Support. Withdrawing consent may mean we can no longer provide some services.'
+      },
+      {
+        heading: '10. Children',
+        body: 'Our services are intended for people aged 18 and over. We do not knowingly collect personal information from children. If you believe a child has given us personal information, please contact us and we will delete it.'
+      },
+      {
+        heading: '11. Changes to This Policy',
+        body: 'We may update this Privacy Policy from time to time. When we do, we will update the version and effective date shown on this page, and for important changes we will notify you in the app. Continuing to use Sathi Seller after an update means you accept the updated policy.'
+      },
+      {
+        heading: '12. Contact Us',
+        body: 'If you have questions about this Privacy Policy or how your information is handled, please contact us through Help & Support in the app. We will respond to your request as soon as possible.'
       }
     ]
   },
@@ -164,6 +196,37 @@ const DEFAULT_POLICIES = [
   }
 ];
 
+// Older default texts that were saved to the database. A saved policy that still has exactly
+// these headings was never edited by an admin, so it is safe to replace with the newer default.
+const SUPERSEDED_DEFAULT_HEADINGS = {
+  'user:privacy': [
+    '1. Information We Collect',
+    '2. How We Use Information',
+    '3. Data Sharing & Disclosure',
+    '4. Data Security',
+  ],
+};
+
+// Replaces an untouched old default with the current default; admin-edited policies are left alone.
+const upgradeSupersededDefault = async (policy) => {
+  const oldHeadings = SUPERSEDED_DEFAULT_HEADINGS[`${policy.target}:${policy.type}`];
+  if (!oldHeadings) return policy;
+  const headings = (policy.sections || []).map((s) => s.heading);
+  const untouched = policy.version === 'v1.0'
+    && headings.length === oldHeadings.length
+    && headings.every((h, i) => h === oldHeadings[i]);
+  if (!untouched) return policy;
+
+  const def = DEFAULT_POLICIES.find((p) => p.target === policy.target && p.type === policy.type);
+  policy.title = def.title;
+  policy.version = def.version;
+  policy.effectiveDate = def.effectiveDate;
+  policy.sections = def.sections;
+  await policy.save();
+  console.log(`[PolicySeeder] Updated default policy: ${policy.target} - ${policy.type} to ${def.version}`);
+  return policy;
+};
+
 // Helper: Ensure defaults exist in DB
 export const ensureDefaultPolicies = async () => {
   try {
@@ -172,6 +235,8 @@ export const ensureDefaultPolicies = async () => {
       if (!existing) {
         await Policy.create(policyData);
         console.log(`[PolicySeeder] Seeded default policy: ${policyData.target} - ${policyData.type}`);
+      } else {
+        await upgradeSupersededDefault(existing);
       }
     }
   } catch (err) {
@@ -227,6 +292,8 @@ export const getPolicyByTargetAndType = async (req, res, next) => {
           message: `Policy not found for ${target} - ${type}`,
         });
       }
+    } else {
+      policy = await upgradeSupersededDefault(policy);
     }
 
     res.status(200).json({

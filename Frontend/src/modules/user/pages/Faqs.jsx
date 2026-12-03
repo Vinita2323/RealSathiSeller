@@ -105,7 +105,7 @@ const Faqs = () => {
                 {/* Answer Content */}
                 {isOpen && (
                   <div className="mt-2 pr-4 animate-fadeIn">
-                    <p className="text-[12.5px] text-slate-600 font-normal leading-relaxed m-0 select-text">
+                    <p className="text-[12.5px] text-slate-600 font-normal leading-relaxed m-0 select-text whitespace-pre-line">
                       {faq.answer}
                     </p>
                   </div>

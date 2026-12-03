@@ -119,7 +119,7 @@ const Terms = () => {
                     <span className="w-1.5 h-3 rounded-full inline-block shrink-0" style={{ backgroundColor: themeColor }}></span>
                     <span>{sec.heading}</span>
                   </h3>
-                  <p className="text-[11px] text-slate-600 leading-snug m-0 text-justify pl-3 font-normal">
+                  <p className="text-[11px] text-slate-600 leading-snug m-0 text-left pl-3 font-normal whitespace-pre-line">
                     {sec.body}
                   </p>
                 </div>
