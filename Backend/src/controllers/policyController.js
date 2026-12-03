@@ -177,20 +177,60 @@ const DEFAULT_POLICIES = [
     target: 'captain',
     type: 'privacy',
     title: 'Captain Privacy Policy',
-    version: 'v1.0',
-    effectiveDate: 'September 1, 2026',
+    version: 'v2.0',
+    effectiveDate: 'December 3, 2026',
     sections: [
       {
-        heading: '1. Location & GPS Tracking',
-        body: 'We collect real-time background and foreground GPS location when you are Online to assign nearby delivery jobs and show live tracking.'
+        heading: '1. Introduction',
+        body: 'This Privacy Policy explains how Sathi Seller collects, uses, shares and protects the personal information of delivery and transport partners ("Captains") who register on and use the Sathi Seller Captain app. By registering as a Captain, you agree to the practices described here.'
       },
       {
-        heading: '2. Verification Documents',
-        body: 'Driving license, RC, PAN, and live camera selfies are collected for safety verification, fraud prevention, and regulatory compliance.'
+        heading: '2. Personal and Contact Details',
+        body: '• Your name, mobile number, alternate number, email address, date of birth and father\'s name.\n• Your current and permanent address, city, state and pincode.\n• An emergency contact number.\n• A profile photo, used to verify your identity and shown to customers at delivery.'
       },
       {
-        heading: '3. Data Security & Privacy',
-        body: 'Your identity and banking records are securely encrypted. Customers only see your first name, vehicle number, and phone number for delivery coordination.'
+        heading: '3. Identity and Vehicle Documents',
+        body: '• Identity documents: Aadhaar card (front and back) and PAN card, with their numbers.\n• Vehicle documents: driving licence, registration certificate (RC), insurance, PUC certificate and, where they apply to your vehicle, permit, fitness certificate, road tax and Form 21, with their numbers and validity dates.\nWe use these documents to verify your identity and eligibility, check that your vehicle may legally be used for deliveries, prevent fraud and meet legal requirements.'
+      },
+      {
+        heading: '4. Bank and Payment Information',
+        body: 'We collect your bank name, account holder name, account number, IFSC code, UPI ID and a bank passbook or cancelled cheque photo so we can pay your earnings and process withdrawals. Registration fees and membership payments made online are processed by our payment partner Razorpay. We do not store your card number, CVV or UPI PIN.'
+      },
+      {
+        heading: '5. Location and GPS Tracking',
+        body: 'While you are Online and during an active delivery or ride, we collect your real-time GPS location. We use it to offer you nearby jobs, calculate distance and earnings, show customers and sellers where their order is, and help with safety and dispute resolution. When you go Offline, we stop collecting your location for job assignment. You can control location permission in your device settings, but you cannot receive or complete jobs without it.'
+      },
+      {
+        heading: '6. Work and Activity Information',
+        body: '• Jobs offered, accepted and completed, including pickup and delivery times and routes.\n• Delivery OTP checks, Open Box inspections and photos taken at pickup or delivery.\n• Cash collected for Cash on Delivery orders and your cash settlements.\n• Earnings, incentives, wallet transactions, withdrawals and membership details.\n• Ratings and feedback from customers, and messages with our support team.\n• A notification token and basic device details, used to send you job alerts.'
+      },
+      {
+        heading: '7. How We Use Your Information',
+        body: '• To verify your registration and activate your account.\n• To offer you jobs and let you complete deliveries and rides.\n• To calculate and pay your earnings and manage COD cash settlement.\n• To send job alerts and account updates by notification and SMS.\n• To keep customers, sellers and Captains safe, and to investigate complaints, accidents and fraud.\n• To improve job assignment, routes and our services.\n• To meet our legal, tax and regulatory obligations.'
+      },
+      {
+        heading: '8. Who We Share Your Information With',
+        body: '• Customers see your name, profile photo, vehicle details and contact number, and your live location during their delivery or ride.\n• Sellers see your name and vehicle details so they can hand over the right order.\n• Service providers that help us run the platform, such as Razorpay (payments), Google Maps (maps and location), Firebase (notifications), our SMS provider and our cloud hosting and document storage providers.\n• Government, police or other authorities when the law requires it, or to protect the safety of users.\nYour Aadhaar, PAN and bank details are never shown to customers or sellers. We do not sell your personal information.'
+      },
+      {
+        heading: '9. Data Security',
+        body: 'We use reasonable technical and organisational measures to protect your information, including secure (HTTPS) connections and limiting access to your documents and bank details to authorised staff who need them for verification and payouts. No system is completely secure, so please keep your login details and OTPs private.'
+      },
+      {
+        heading: '10. How Long We Keep Your Data',
+        body: 'We keep your information while your account is active. Records of deliveries, payments and cash settlements may be kept for longer where the law requires it, for example for tax and accounting purposes, or to resolve disputes, complaints and safety incidents.'
+      },
+      {
+        heading: '11. Your Rights and Choices',
+        body: '• View and request changes to your profile, vehicle and bank details from your Captain profile. Some changes need to be approved again before they apply.\n• Go Offline at any time to stop receiving jobs and stop location collection for job assignment.\n• Delete your account from your Captain profile. This is possible once you have no delivery or ride in progress. Records that we must keep by law are retained.\n• Raise a privacy question or complaint through Help & Support in the app.'
+      },
+      {
+        heading: '12. Changes to This Policy',
+        body: 'We may update this Privacy Policy from time to time. When we do, we will update the version and effective date shown on this page, and for important changes we will notify you in the app. Continuing to use the Captain app after an update means you accept the updated policy.'
+      },
+      {
+        heading: '13. Contact Us',
+        body: 'If you have questions about this Privacy Policy or how your information is handled, please contact us through Help & Support in the Captain app.'
       }
     ]
   }
@@ -204,6 +244,11 @@ const SUPERSEDED_DEFAULT_HEADINGS = {
     '2. How We Use Information',
     '3. Data Sharing & Disclosure',
     '4. Data Security',
+  ],
+  'captain:privacy': [
+    '1. Location & GPS Tracking',
+    '2. Verification Documents',
+    '3. Data Security & Privacy',
   ],
 };
 
