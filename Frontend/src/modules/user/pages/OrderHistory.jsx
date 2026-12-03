@@ -729,7 +729,7 @@ const OrderHistory = () => {
               </button>
             ) : (
               <button 
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/home')}
                 className="px-3 py-1.5 bg-[#ea580c] hover:bg-[#c2410c] text-white text-[11px] font-bold rounded-lg border-none cursor-pointer transition-colors shadow-2xs"
               >
                 Start Shopping

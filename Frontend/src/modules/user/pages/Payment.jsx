@@ -202,7 +202,7 @@ const Payment = () => {
             </button>
             <button 
               className="bg-transparent border-none text-blue-600 text-[13px] font-semibold cursor-pointer py-2 hover:text-blue-700 transition-colors"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/home')}
             >
               Continue Shopping
             </button>

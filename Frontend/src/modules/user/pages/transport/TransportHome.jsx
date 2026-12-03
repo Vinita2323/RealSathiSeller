@@ -64,7 +64,7 @@ const TransportHome = () => {
       <div className="hidden md:flex items-center justify-between mb-6">
         <div>
           <div className="flex items-center gap-2 text-sm text-slate-500 mb-1">
-            <button onClick={() => navigate('/')} className="hover:text-emerald-700 font-medium cursor-pointer border-none bg-transparent">
+            <button onClick={() => navigate('/home')} className="hover:text-emerald-700 font-medium cursor-pointer border-none bg-transparent">
               Home
             </button>
             <span>/</span>

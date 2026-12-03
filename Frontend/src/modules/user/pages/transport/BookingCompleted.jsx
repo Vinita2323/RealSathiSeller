@@ -53,7 +53,7 @@ const BookingCompleted = () => {
           
           <button 
             className="w-full bg-transparent border-2 border-white/30 text-white rounded-xl py-3.5 px-6 text-[15px] font-bold cursor-pointer transition-all active:bg-white/10 hover:bg-white/10 flex items-center justify-center gap-2"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/home')}
           >
             <Home size={20} />
             Back to Home

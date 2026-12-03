@@ -34,7 +34,7 @@ const Wishlist = () => {
             <h3 className="text-[16px] font-bold text-slate-800 m-0 mb-1">Your wishlist is empty</h3>
             <p className="text-[13px] text-slate-400 m-0 text-center">Save items you love here and buy them later.</p>
             <button 
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/home')}
               className="mt-5 bg-[#ff5500] hover:bg-[#e04a00] text-white border-none rounded-xl px-6 py-2.5 text-[13px] font-bold cursor-pointer transition-transform duration-200 active:scale-[0.98]"
             >
               Start Shopping

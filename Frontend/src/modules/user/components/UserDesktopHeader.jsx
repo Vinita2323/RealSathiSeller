@@ -73,7 +73,7 @@ const UserDesktopHeader = () => {
           setSearchQuery(transcript);
           setSpeechToast('');
           setIsListening(false);
-          navigate(`/?q=${encodeURIComponent(transcript.trim())}`);
+          navigate(`/home?q=${encodeURIComponent(transcript.trim())}`);
         }
       };
 
@@ -116,9 +116,9 @@ const UserDesktopHeader = () => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/?q=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/home?q=${encodeURIComponent(searchQuery.trim())}`);
     } else {
-      navigate('/');
+      navigate('/home');
     }
   };
 
@@ -152,7 +152,7 @@ const UserDesktopHeader = () => {
   ).toUpperCase();
 
   const navLinks = [
-    { label: 'Home', path: '/', icon: HomeIcon },
+    { label: 'Home', path: '/home', icon: HomeIcon },
     { label: 'Categories', path: '/categories', icon: LayoutGrid },
     { label: 'Stores', path: '/sellers', icon: Store },
     { label: 'Orders', path: '/orders', icon: Package },
@@ -166,7 +166,7 @@ const UserDesktopHeader = () => {
           
           {/* Brand & Location */}
           <div className="flex items-center gap-5 shrink-0">
-            <Link to="/" className="flex items-center gap-2.5 group">
+            <Link to="/home" className="flex items-center gap-2.5 group">
               <div className="w-11 h-11 rounded-xl bg-orange-50 p-1.5 flex items-center justify-center border border-orange-100 group-hover:border-orange-300 transition-colors shadow-2xs">
                 <img src="/Logo.png" alt="Sathi Seller" className="w-full h-full object-contain" />
               </div>

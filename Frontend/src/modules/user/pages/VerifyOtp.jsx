@@ -86,7 +86,7 @@ const VerifyOtp = () => {
       }
 
       // replace: true removes /verify-otp from history so add-address back cannot reopen OTP
-      navigate('/', { replace: true });
+      navigate('/home', { replace: true });
     } catch (err) {
       setErrorMsg(err.response?.data?.message || 'Invalid OTP code. Please try again.');
     } finally {

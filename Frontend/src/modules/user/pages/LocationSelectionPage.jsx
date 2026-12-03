@@ -26,7 +26,7 @@ const LocationSelectionPage = () => {
       return;
     }
     // Always leave auth screens out of the back stack after address/location selection
-    navigate('/', { replace: true });
+    navigate('/home', { replace: true });
   };
 
   const [isLocating, setIsLocating] = useState(false);

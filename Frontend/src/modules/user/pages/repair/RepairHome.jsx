@@ -72,7 +72,7 @@ const RepairHome = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-24 font-sans w-full max-w-[480px] md:max-w-3xl mx-auto">
-      <RepairPageHeader title="Repair & Services" subtitle="Pickup · Repair · Delivery" onBack={() => navigate('/')} />
+      <RepairPageHeader title="Repair & Services" subtitle="Pickup · Repair · Delivery" onBack={() => navigate('/home')} />
 
       <div className="px-4 pt-4 space-y-4">
         <div className="flex gap-1 bg-white border border-slate-100 rounded-xl p-1">

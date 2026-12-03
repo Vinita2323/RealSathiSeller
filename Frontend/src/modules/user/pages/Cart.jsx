@@ -56,7 +56,7 @@ const Cart = () => {
           <p className="text-xs text-slate-500 font-medium mt-1">Review your items and proceed to checkout</p>
         </div>
         <button
-          onClick={() => navigate('/')}
+          onClick={() => navigate('/home')}
           className="text-xs font-bold text-[#ff5500] hover:underline bg-transparent border-none cursor-pointer flex items-center gap-1"
         >
           ← Continue Shopping
@@ -72,7 +72,7 @@ const Cart = () => {
             <h3 className="text-lg font-bold text-slate-800 m-0 mb-1">Your cart is empty</h3>
             <p className="text-xs text-slate-400 m-0 text-center max-w-xs">Looks like you haven't added anything to your cart yet.</p>
             <button 
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/home')}
               className="mt-6 bg-[#ff5500] hover:bg-[#e04a00] text-white border-none rounded-xl px-8 py-3 text-xs font-black cursor-pointer transition-all shadow-md active:scale-[0.98]"
             >
               Start Shopping

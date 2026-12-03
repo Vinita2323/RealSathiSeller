@@ -92,7 +92,7 @@ const AllSellers = () => {
       <div className="md:hidden bg-gradient-to-r from-[#ea580c] to-[#f97316] text-white px-4 pt-3 pb-4 rounded-b-[24px] shadow-sm sticky top-0 z-30">
         <div className="flex items-center justify-between mb-3">
           <button 
-            onClick={() => navigate('/')} 
+            onClick={() => navigate('/home')} 
             className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border-none cursor-pointer flex items-center justify-center transition-all"
           >
             <ArrowLeft size={18} />

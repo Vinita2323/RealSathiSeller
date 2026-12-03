@@ -62,7 +62,9 @@ const UserRoutes = () => {
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
           {/* Public Browsing Routes (Accessible to Guests) */}
-          <Route path="/" element={<Home />} />
+          {/* Home lives at /home; / forwards there and keeps any ?q= search */}
+          <Route path="/" element={<Navigate to={{ pathname: '/home', search: location.search }} replace />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/categories" element={<Categories />} />
           <Route path="/sellers" element={<AllSellers />} />
           <Route path="/store/:sellerId" element={<SellerStore />} />

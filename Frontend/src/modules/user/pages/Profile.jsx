@@ -410,7 +410,7 @@ const Profile = () => {
                 <p className="text-[12px] font-bold text-slate-700 m-0">No Order History Found</p>
                 <p className="text-[11px] text-slate-400 m-0 mt-0.5">You haven't placed any orders yet.</p>
                 <button 
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate('/home')}
                   className="mt-2.5 px-3.5 py-1.5 bg-[#ea580c] hover:bg-[#c2410c] text-white text-[11px] font-bold rounded-lg border-none cursor-pointer transition-colors shadow-xs"
                 >
                   Start Shopping
@@ -974,7 +974,7 @@ const Profile = () => {
                   <h4 className="text-sm font-extrabold text-slate-800 m-0">No Order History Found</h4>
                   <p className="text-xs text-slate-400 max-w-sm m-0 mt-1">You haven't placed any orders yet. Start exploring sellers and favorite products!</p>
                   <button 
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate('/home')}
                     className="mt-4 px-5 py-2.5 bg-[#ea580c] hover:bg-[#c2410c] text-white text-xs font-bold rounded-xl border-none cursor-pointer transition-colors shadow-sm"
                   >
                     Start Shopping

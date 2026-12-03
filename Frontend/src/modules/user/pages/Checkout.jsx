@@ -1209,7 +1209,7 @@ const Checkout = () => {
             </button>
             <button
               className="bg-transparent border-none text-[#ff5500] text-[13px] font-semibold cursor-pointer py-2"
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/home')}
             >
               Continue Shopping
             </button>
