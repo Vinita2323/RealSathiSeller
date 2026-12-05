@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Camera, X, MapPin, Plus, Check, Loader2 } from 'lucide-react';
+import { Camera, X, MapPin, Plus, Check, Loader2, Search } from 'lucide-react';
 import repairService, { repairErrorMessage } from '../../../../services/repairService';
 import { addressService } from '../../../../services/authService';
 import { RepairCategoryIcon, RepairPageHeader, formatRupees } from '../../../../components/repair/RepairUi';
@@ -95,6 +95,19 @@ const RepairBook = () => {
 
   const category = useMemo(() => categories.find((c) => c._id === form.categoryId), [categories, form.categoryId]);
   const brand = useMemo(() => category?.brands?.find((b) => b.name === form.brand), [category, form.brand]);
+
+  // Brand & model search: matches brand names and model names (e.g. "iphone 13", "redmi note")
+  const [deviceQuery, setDeviceQuery] = useState('');
+  const deviceMatches = useMemo(() => {
+    const words = deviceQuery.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length || !category?.brands) return null;
+    const hit = (text) => { const t = text.toLowerCase(); return words.every((w) => t.includes(w)); };
+    const brands = category.brands.filter((b) => hit(b.name));
+    const models = category.brands.flatMap((b) =>
+      (b.models || []).filter((m) => hit(`${b.name} ${m}`)).map((m) => ({ brand: b.name, model: m }))
+    );
+    return { brands, models: models.slice(0, 30) };
+  }, [deviceQuery, category]);
   const address = useMemo(() => addresses.find((a) => a._id === form.addressId), [addresses, form.addressId]);
   const days = useMemo(() => next7Days(), []);
 
@@ -227,6 +240,68 @@ const RepairBook = () => {
 
         {!loading && stepKey === 'brand' && category && (
           <>
+            <div className="relative">
+              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <input
+                type="search"
+                inputMode="search"
+                maxLength={60}
+                placeholder="Search brand or model (e.g. iPhone 13)"
+                value={deviceQuery}
+                onChange={(e) => setDeviceQuery(e.target.value)}
+                aria-label="Search brand or model"
+                className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-[#ff5500] bg-white [&::-webkit-search-cancel-button]:hidden"
+              />
+              {deviceQuery && (
+                <button
+                  type="button"
+                  onClick={() => setDeviceQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 border-none cursor-pointer flex items-center justify-center text-slate-500 p-0"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
+
+            {deviceMatches && (
+              <div className="space-y-2">
+                {deviceMatches.brands.map((b) => (
+                  <button
+                    key={`b-${b.name}`}
+                    type="button"
+                    className={optionCls(!otherBrand && form.brand === b.name && !form.model)}
+                    onClick={() => { setOtherBrand(false); set({ brand: b.name, model: '' }); setDeviceQuery(''); }}
+                  >
+                    {b.name} <span className="text-slate-400 font-medium">· all models</span>
+                  </button>
+                ))}
+                {deviceMatches.models.map(({ brand: bName, model: m }) => (
+                  <button
+                    key={`m-${bName}-${m}`}
+                    type="button"
+                    className={optionCls(!otherBrand && form.brand === bName && form.model === m)}
+                    onClick={() => { setOtherBrand(false); set({ brand: bName, model: m }); setDeviceQuery(''); }}
+                  >
+                    <span className="text-slate-400 font-medium">{bName} ·</span> {m}
+                  </button>
+                ))}
+                {deviceMatches.brands.length === 0 && deviceMatches.models.length === 0 && (
+                  <div className="bg-white border border-slate-200 rounded-xl p-4 text-center space-y-2">
+                    <p className="text-[13px] text-slate-600 m-0">No brand or model matches “{deviceQuery.trim()}”.</p>
+                    <button
+                      type="button"
+                      onClick={() => { setOtherBrand(true); set({ brand: deviceQuery.trim().slice(0, 60), model: '' }); setDeviceQuery(''); }}
+                      className="text-[13px] font-bold text-[#ff5500] bg-transparent border-none cursor-pointer p-0 hover:underline"
+                    >
+                      Enter your brand and model yourself
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!deviceMatches && (<>
             <p className="text-[12px] font-bold text-slate-500 m-0">Brand</p>
             <div className="space-y-2">
               {category.brands.map((b) => (
@@ -277,6 +352,7 @@ const RepairBook = () => {
                 </div>
               </>
             )}
+            </>)}
           </>
         )}
 
