@@ -21,9 +21,30 @@ const PageTitle = ({ title, subtitle, right }) => (
   </div>
 );
 
-const Modal = ({ title, onClose, children, wide = false }) => (
-  <div className="fixed inset-0 z-[80] bg-slate-900/50 flex items-center justify-center p-3">
-    <div className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto`}>
+// Stops the page behind an open modal from scrolling. The admin layout scrolls inside <main>,
+// not the body, so every scrollable ancestor of the modal is locked and restored on close.
+const useLockBackgroundScroll = (ref) => {
+  useEffect(() => {
+    const locked = [];
+    for (let el = ref.current?.parentElement; el; el = el.parentElement) {
+      const { overflowY } = window.getComputedStyle(el);
+      if (overflowY === 'auto' || overflowY === 'scroll' || el === document.body) {
+        locked.push([el, el.style.overflow]);
+        el.style.overflow = 'hidden';
+      }
+    }
+    return () => {
+      for (let i = locked.length - 1; i >= 0; i -= 1) locked[i][0].style.overflow = locked[i][1];
+    };
+  }, [ref]);
+};
+
+const Modal = ({ title, onClose, children, wide = false }) => {
+  const overlayRef = React.useRef(null);
+  useLockBackgroundScroll(overlayRef);
+  return (
+  <div ref={overlayRef} className="fixed inset-0 z-[80] bg-slate-900/50 flex items-center justify-center p-3 overscroll-contain">
+    <div className={`bg-white rounded-2xl shadow-2xl w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto overscroll-contain`}>
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 sticky top-0 bg-white z-10">
         <h3 className="text-sm font-bold text-slate-900 m-0">{title}</h3>
         <button type="button" onClick={onClose} className="w-8 h-8 rounded-lg bg-slate-50 border-none cursor-pointer flex items-center justify-center text-slate-500"><X size={16} /></button>
@@ -31,7 +52,8 @@ const Modal = ({ title, onClose, children, wide = false }) => (
       <div className="p-5 space-y-3">{children}</div>
     </div>
   </div>
-);
+  );
+};
 
 const Field = ({ label, children }) => (
   <label className="block">
