@@ -47,6 +47,7 @@ const RepairBook = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [otherBrand, setOtherBrand] = useState(false); // customer types their own brand/model
+  const [showModels, setShowModels] = useState(false); // brand step: models screen of the chosen brand
   const fileRef = useRef(null);
 
   const [form, setForm] = useState({
@@ -120,6 +121,18 @@ const RepairBook = () => {
   );
   const stepKey = steps[Math.min(step, steps.length - 1)];
 
+  const onModelsScreen = stepKey === 'brand' && showModels && !otherBrand && Boolean(brand);
+  // Start each brand / model screen from the top
+  useEffect(() => { window.scrollTo(0, 0); }, [onModelsScreen]);
+
+  // Keeps the chosen model when the same brand is tapped again
+  const openBrand = (name) => {
+    setOtherBrand(false);
+    set({ brand: name, model: form.brand === name ? form.model : '' });
+    setDeviceQuery('');
+    setShowModels(true);
+  };
+
   const validate = () => {
     if (stepKey === 'category' && !form.categoryId) return 'Please select what you want to repair.';
     if (stepKey === 'brand' && (!form.brand.trim() || !form.model.trim())) {
@@ -134,6 +147,12 @@ const RepairBook = () => {
   };
 
   const goNext = () => {
+    // Brand chosen but no model yet: Continue opens that brand's models
+    if (stepKey === 'brand' && !otherBrand && brand && !form.model.trim() && !showModels) {
+      setError('');
+      setShowModels(true);
+      return;
+    }
     const msg = validate();
     if (msg) { setError(msg); return; }
     setError('');
@@ -141,7 +160,8 @@ const RepairBook = () => {
   };
   const goBack = () => {
     setError('');
-    if (step === 0) navigate('/repair');
+    if (onModelsScreen) setShowModels(false);
+    else if (step === 0) navigate('/repair');
     else setStep((s) => s - 1);
   };
 
@@ -210,7 +230,7 @@ const RepairBook = () => {
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-[calc(8rem+env(safe-area-inset-bottom))] font-sans w-full max-w-[480px] md:max-w-3xl mx-auto">
-      <RepairPageHeader title="Book a Repair" subtitle={`Step ${step + 1} of ${steps.length} · ${STEP_META[stepKey]}`} onBack={goBack} />
+      <RepairPageHeader title="Book a Repair" subtitle={`Step ${step + 1} of ${steps.length} · ${onModelsScreen ? `${form.brand} models` : STEP_META[stepKey]}`} onBack={goBack} />
       <div className="h-1 bg-slate-100">
         <div className="h-1 bg-[#ff5500] transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
@@ -224,7 +244,7 @@ const RepairBook = () => {
               <button
                 key={c._id}
                 type="button"
-                onClick={() => { setOtherBrand(false); set({ categoryId: c._id, brand: '', model: '', problem: '' }); }}
+                onClick={() => { setOtherBrand(false); setShowModels(false); set({ categoryId: c._id, brand: '', model: '', problem: '' }); }}
                 className={`rounded-2xl p-3.5 border flex flex-col items-start gap-2 cursor-pointer text-left ${
                   form.categoryId === c._id ? 'border-[#ff5500] bg-orange-50' : 'border-slate-100 bg-white'
                 }`}
@@ -238,7 +258,7 @@ const RepairBook = () => {
           </div>
         )}
 
-        {!loading && stepKey === 'brand' && category && (
+        {!loading && stepKey === 'brand' && category && !onModelsScreen && (
           <>
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -271,7 +291,7 @@ const RepairBook = () => {
                     key={`b-${b.name}`}
                     type="button"
                     className={optionCls(!otherBrand && form.brand === b.name && !form.model)}
-                    onClick={() => { setOtherBrand(false); set({ brand: b.name, model: '' }); setDeviceQuery(''); }}
+                    onClick={() => openBrand(b.name)}
                   >
                     {b.name} <span className="text-slate-400 font-medium">· all models</span>
                   </button>
@@ -281,7 +301,7 @@ const RepairBook = () => {
                     key={`m-${bName}-${m}`}
                     type="button"
                     className={optionCls(!otherBrand && form.brand === bName && form.model === m)}
-                    onClick={() => { setOtherBrand(false); set({ brand: bName, model: m }); setDeviceQuery(''); }}
+                    onClick={() => { setOtherBrand(false); set({ brand: bName, model: m }); setDeviceQuery(''); setShowModels(true); }}
                   >
                     <span className="text-slate-400 font-medium">{bName} ·</span> {m}
                   </button>
@@ -305,7 +325,7 @@ const RepairBook = () => {
             <p className="text-[12px] font-bold text-slate-500 m-0">Brand</p>
             <div className="space-y-2">
               {category.brands.map((b) => (
-                <button key={b.name} type="button" className={optionCls(!otherBrand && form.brand === b.name)} onClick={() => { setOtherBrand(false); set({ brand: b.name, model: '' }); }}>
+                <button key={b.name} type="button" className={optionCls(!otherBrand && form.brand === b.name)} onClick={() => openBrand(b.name)}>
                   {b.name}
                 </button>
               ))}
@@ -333,26 +353,28 @@ const RepairBook = () => {
                 />
               </div>
             )}
-            {!otherBrand && brand && (
-              <>
-                <p className="text-[12px] font-bold text-slate-500 m-0 pt-2">Model</p>
-                <div className="space-y-2">
-                  {brand.models.map((m) => (
-                    <button key={m} type="button" className={optionCls(form.model === m)} onClick={() => set({ model: m })}>
-                      {m}
-                    </button>
-                  ))}
-                  <input
-                    type="text"
-                    placeholder="Model not listed? Type it here"
-                    value={brand.models.includes(form.model) ? '' : form.model}
-                    onChange={(e) => set({ model: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-[#ff5500]"
-                  />
-                </div>
-              </>
-            )}
             </>)}
+          </>
+        )}
+
+        {!loading && onModelsScreen && (
+          <>
+            <p className="text-[12px] font-bold text-slate-500 m-0">Model</p>
+            <div className="space-y-2">
+              {brand.models.map((m) => (
+                <button key={m} type="button" className={optionCls(form.model === m)} onClick={() => set({ model: m })}>
+                  {m}
+                </button>
+              ))}
+              <input
+                type="text"
+                maxLength={60}
+                placeholder="Model not listed? Type it here"
+                value={brand.models.includes(form.model) ? '' : form.model}
+                onChange={(e) => set({ model: e.target.value })}
+                className="w-full px-3.5 py-3 rounded-xl border border-slate-200 text-[13px] outline-none focus:border-[#ff5500] bg-white"
+              />
+            </div>
           </>
         )}
 
